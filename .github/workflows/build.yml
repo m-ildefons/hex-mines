@@ -12,29 +12,35 @@ jobs:
 
     steps:
 
+      - name: Install Emscripten EMSDK
+        uses: emscripten-core/setup-emsdk@v15
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
           repository: raysan5/raylib
           path: raylib
 
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          repository: emscripten-core/emsdk
-          path: emsdk
-
-      - name: Install Emscripten and System Dependencies
+      - name: Install System Dependencies
         run: |
-          pushd emsdk
-            ./emsdk install latest
-            ./emsdk activate latest
-          popd
+          emcc -v
+
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            libglfw3 \
+            libglfw3-dev \
+            libx11-dev \
+            libxcursor-dev \
+            libxrandr-dev \
+            libxinerama-dev \
+            libxi-dev \
+            libxext-dev \
+            libxfixes-dev \
+            libwayland-dev \
+            libxkbcommon-dev
 
           pushd raylib/src
-            source ../../emsdk/emsdk_env.sh
-            EMSDK_PATH=../../emsdk
-            make PLATFORM=PLATFORM_WEB
+            make PLATFORM=PLATFORM_WEB GRAPHICS=GRAPHICS_API_OPENGL_ES3
             # emcc -c rcore.c -Os -Wall -DPLATFORM_WEB -DGRAPHICS_API_OPENGL_ES3
             # emcc -c rshapes.c -Os -Wall -DPLATFORM_WEB -DGRAPHICS_API_OPENGL_ES3
             # emcc -c rtextures.c -Os -Wall -DPLATFORM_WEB -DGRAPHICS_API_OPENGL_ES3
@@ -53,7 +59,6 @@ jobs:
       - name: Compile
         run: |
           pushd hex-mines
-            source ../emsdk/emsdk_env.sh
             emcc \
               -o main.html main.c \
               -Os -Wall \
