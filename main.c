@@ -247,7 +247,7 @@ void toggle_flag(cell *board, int idx) {
     if (board[idx].s.flag) {
       board[idx].s.flag = false;
       flags--;
-    } else {
+    } else if (flags < mines) {
       board[idx].s.flag = true;
       flags++;
     }
@@ -283,20 +283,20 @@ int main(void) {
                 lost = true;
               }
               open_cell(board, idx);
-              check_win(board);
             }
           }
         } else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
           pos = GetMousePosition();
           int idx = closest_idx(board, pos);
-          if (idx >= 0 && !board[idx].s.open && flags < mines) {
+          if (idx >= 0 && !board[idx].s.open) {
             toggle_flag(board, idx);
-            check_win(board);
           }
         }
       }
 
+      check_win(board);
       draw_board(board);
+      DrawText(TextFormat("%d / %d mines", flags, mines), 20, 20, 20, DARKGREEN);
       if (lost) {
         DrawText(TextFormat("GAME OVER"), width / 2 - 280, height / 2 - 50, 100, MAROON);
       } else if (win) {
