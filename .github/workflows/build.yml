@@ -40,7 +40,7 @@ jobs:
             libxkbcommon-dev
 
           pushd raylib/src
-            make PLATFORM=PLATFORM_WEB GRAPHICS=GRAPHICS_API_OPENGL_ES3
+            make PLATFORM=PLATFORM_WEB GRAPHICS=GRAPHICS_API_OPENGL_ES3 -e
           popd
 
       - name: Checkout
