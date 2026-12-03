@@ -11,6 +11,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          repository: raysan5/raylib
+          path: raylib
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -24,6 +31,17 @@ jobs:
             ./emsdk activate latest
           popd
 
+          pushd raylib
+            emcc -c rcore.c -Os -Wall -DPLATFORM_WEB -DGRAPHICS_API_OPENGL_ES3
+            emcc -c rshapes.c -Os -Wall -DPLATFORM_WEB -DGRAPHICS_API_OPENGL_ES3
+            emcc -c rtextures.c -Os -Wall -DPLATFORM_WEB -DGRAPHICS_API_OPENGL_ES3
+            emcc -c rtext.c -Os -Wall -DPLATFORM_WEB -DGRAPHICS_API_OPENGL_ES3
+            emcc -c rmodels.c -Os -Wall -DPLATFORM_WEB -DGRAPHICS_API_OPENGL_ES3
+            emcc -c raudio.c -Os -Wall -DPLATFORM_WEB
+
+            emar rcs libraylib.web.a rcore.o rshapes.o rtextures.o rtext.o rmodels.o raudio.o
+          popd
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -31,8 +49,21 @@ jobs:
 
       - name: Compile
         run: |
-          source ../emsdk/ensdk_env.sh
-          make
+          pushd hex-mines
+            source ../emsdk/ensdk_env.sh
+            emcc \
+              -o main.html main.c \
+              -Os -Wall \
+              ../raylib/src/raylib.web.a \
+              -I ../raylib/src \
+              -L ../raylib/src
+              -L ../emsdk/upstream/emscripten/system/include \
+              --shell-file ../raylib/src/minshell/html \
+              -s USE_GLFW=3 \
+              -s ASYNCIFY \
+              -s MAX_WEBGL_VERSION=2 \
+              -DPLATFORM_WEB
+          popd
 
   deploy:
     needs:
