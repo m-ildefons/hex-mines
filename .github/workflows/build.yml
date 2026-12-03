@@ -55,7 +55,7 @@ jobs:
             emcc \
               -o main.html main.c \
               -Os -Wall \
-              ../raylib/src/raylib.web.a \
+              ../raylib/src/libraylib.web.a \
               -I ../raylib/src \
               -L ../raylib/src
               -L ../emsdk/upstream/emscripten/system/include \
