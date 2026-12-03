@@ -1,5 +1,5 @@
 ---
-name: Build and deploy Hadolint Online
+name: Build and Deploy Hex-Mines
 on:
   push:
     branches:
