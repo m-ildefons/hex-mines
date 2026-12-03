@@ -65,7 +65,7 @@ jobs:
               ../raylib/src/libraylib.web.a \
               -I ../raylib/src \
               -L ../raylib/src
-              -L ../emsdk/upstream/emscripten/system/include \
+              -L ${EMSDK}/upstream/emscripten/system/include \
               --shell-file ../raylib/src/minshell/html \
               -s USE_GLFW=3 \
               -s ASYNCIFY \
