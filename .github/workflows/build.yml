@@ -40,6 +40,7 @@ jobs:
             libxkbcommon-dev
 
           pushd raylib/src
+            export EMSDK_PATH=${EMSDK}
             make PLATFORM=PLATFORM_WEB GRAPHICS=GRAPHICS_API_OPENGL_ES3 -e
           popd
 
