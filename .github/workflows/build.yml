@@ -11,12 +11,27 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          repository: emscripten-core/emsdk
+          path: emsdk
+
+      - name: Install Emscripten and System Dependencies
+        run: |
+          pushd emsdk
+            ./emsdk install latest
+            ./emsdk activate latest
+          popd
 
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          path: hex-mines
 
       - name: Compile
         run: |
+          source ../emsdk/ensdk_env.sh
           make
 
   deploy:
